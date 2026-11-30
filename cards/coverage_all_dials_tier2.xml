@@ -91,7 +91,7 @@
   <parameter name="nucleus_radius"         type="nusyst_parameter" nominal="3.53" low="2.50" high="4.50" step="0.50"  state="GAUSSIAN" />
   <parameter name="surface_thickness"      type="nusyst_parameter" nominal="0.54" low="0.45" high="0.64" step="0.045" state="GAUSSIAN" />
 
-  <!-- Minerva Z-expansion PCA coordinates: independent, unit variance. -->
+  <!-- Deuterium z-expansion PCA coordinates (ZExpPCAWeighter_SBN_v3_Deut): independent, unit variance. -->
   <parameter name="b1"                     type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
   <parameter name="b2"                     type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
   <parameter name="b3"                     type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />

@@ -3,6 +3,10 @@
 # precomputed GENIE splines they trigger a numerical cross-section integral for every
 # MEC event at every variation (GReWeightXSecMEC::GetXSecIntegral). They are kept in
 # systs_atmospherics_uboone_tier2_full.fcl for small alternative-model runs only.
+# b1..b4 come from ZExpPCAWeighter_SBN_v3_Deut (deuterium fit, PRD 93 113015), whose
+# reference fit equals the events' axial form factor (weight 1 at b = 0). The MINERvA
+# provider (MvA) moves every CCQE event to its own central fit, and NUISANCE applies that
+# central weight once per enabled b-dial (w0^4); do not use it until that is fixed.
 generated_systematic_provider_configuration: {
     CCQETemplateReweight_SBN_v3_LFGToSF: {
       instance_name: "SBN_v3_LFGToSF"
@@ -1389,7 +1393,7 @@ generated_systematic_provider_configuration: {
         tool_type: "WSReweight"
 	}
 
-    ZExpPCAWeighter_SBN_v3_MvA: {
+    ZExpPCAWeighter_SBN_v3_Deut: {
       b1: {
          isSplineable: true
          paramVariations: [
@@ -1402,7 +1406,7 @@ generated_systematic_provider_configuration: {
             0
          ]
          prettyName: "b1"
-         systParamId: 115
+         systParamId: 111
       }
       b2: {
          isSplineable: true
@@ -1416,7 +1420,7 @@ generated_systematic_provider_configuration: {
             0
          ]
          prettyName: "b2"
-         systParamId: 116
+         systParamId: 112
       }
       b3: {
          isSplineable: true
@@ -1430,7 +1434,7 @@ generated_systematic_provider_configuration: {
             0
          ]
          prettyName: "b3"
-         systParamId: 117
+         systParamId: 113
       }
       b4: {
          isSplineable: true
@@ -1444,9 +1448,9 @@ generated_systematic_provider_configuration: {
             0
          ]
          prettyName: "b4"
-         systParamId: 118
+         systParamId: 114
       }
-      instance_name: "SBN_v3_MvA"
+      instance_name: "SBN_v3_Deut"
       parameter_headers: [
          "b1",
          "b2",
@@ -1454,8 +1458,8 @@ generated_systematic_provider_configuration: {
          "b4"
       ]
       tool_options: {
-         RWtoPub: "Nature_614_102522"
-         T0: -7.5e-1
+         RWtoPub: "PRD_93_113015"
+         T0: -2.80000000000000026645e-1
          verbosity_level: 5
       }
       tool_type: "ZExpPCAWeighter"
@@ -1468,7 +1472,7 @@ generated_systematic_provider_configuration: {
         WSRWEngine,
         CCQETemplateReweight_SBN_v3_LFGToSF,
         QEInterference_SBN_v3,
-        ZExpPCAWeighter_SBN_v3_MvA,
+        ZExpPCAWeighter_SBN_v3_Deut,
         MECq0q3InterpWeighting_SBN_v3_SuSAToMar,
         CCQEXSecCorr_SBN_v3,
         PionAbsWeighter_SBN_v3

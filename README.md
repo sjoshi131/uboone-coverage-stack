@@ -151,7 +151,7 @@ For each sample in the file, the script computes the throw distribution χ²_k =
 
 - **FHiCL.** `fcl/systs_atmospherics_uboone_tier2.fcl` is the agreed study configuration. It is derived from Pierre's `systs_atmospherics_v2.fcl` and has one provider for each repeated dial name:
   - `CCQETemplateReweight_SBN_v3_LFGToSF` for `q0bin0..4`
-  - `ZExpPCAWeighter_SBN_v3_MvA` (MINERvA) for `b1..b4`
+  - `ZExpPCAWeighter_SBN_v3_Deut` (deuterium fit, PRD 93 113015) for `b1..b4`. Its reference fit is the events' own axial form factor, so its weight at b = 0 is exactly 1. The MINERvA provider (`_MvA`) is not used: its responses each include the shift to the MINERvA central fit, and NUISANCE multiplies one response per enabled b-dial, so that shift ends up applied four times.
   - `MECq0q3InterpWeighting_SBN_v3_SuSAToMar` for `MECResponse_q0bin0..3`
 
   `MaCCRES`, `XSecShape_CCMEC`, `XSecShape_CCMEC_Empirical` and `Fakedial` were removed after discussion with colleagues.

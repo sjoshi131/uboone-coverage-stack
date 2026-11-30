@@ -20,7 +20,7 @@
 
   <!-- Normalized nuisance coordinates: step=1 corresponds to one sigma. -->
 
-  <!-- CCQE axial form factor: MINERvA z-expansion PCA coordinates (independent, unit variance). -->
+  <!-- CCQE axial form factor: deuterium z-expansion PCA coordinates, ZExpPCAWeighter_SBN_v3_Deut (independent, unit variance). -->
   <parameter name="b1"                     type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
   <parameter name="b2"                     type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
   <parameter name="b3"                     type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
