@@ -1,12 +1,16 @@
 #!/usr/bin/env python3
-"""throw_pvalue.py merged.root [--sample NAME] [--rcond 1e-10] [--plot PREFIX] [--csv PREFIX]
+"""throw_pvalue.py merged.root [--sample NAME] [--center nominal|mean] [--rcond 1e-10]
+                               [--plot PREFIX] [--csv PREFIX]
 
-Prior-predictive p-value of the data against the nominal prediction, using the
-nuissyst throws as the reference ensemble.
+Prior-predictive p-value of the data, using the nuissyst throws as the reference
+ensemble, measured from a centre curve m_c:
 
-  throws      chi2_k   = (m_nom - m_k)^T C^-1 (m_nom - m_k),  k = 1..N
-  reference   chi2_obs = (d - m_nom)^T C^-1 (d - m_nom)
+  throws      chi2_k   = (m_c - m_k)^T C^-1 (m_c - m_k),  k = 1..N
+  reference   chi2_obs = (d - m_c)^T C^-1 (d - m_c)
   p-value     p = (#{k: chi2_k >= chi2_obs} + 1) / (N + 1)
+
+  --center nominal (default)  m_c = m_nom, the prediction at the card's nominal values
+  --center mean               m_c = mean of the N throws, (1/N) sum_k m_k
 
 C is the data covariance NUISANCE uses for the sample (nominal/<sample>_COV),
 the same matrix in both chi2s, inverted once with an eigenvalue cut: modes with
@@ -89,7 +93,7 @@ def quantile(sorted_x, q):
     return sorted_x[lo] + (pos - lo) * (sorted_x[hi] - sorted_x[lo])
 
 
-def analyse(f, s, rcond, plot, csv):
+def analyse(f, s, rcond, plot, csv, center="nominal"):
     D = f.Get(f"nominal/{s}_data")
     M = f.Get(f"nominal/{s}_MC")
     C = f.Get(f"nominal/{s}_COV")
@@ -112,19 +116,31 @@ def analyse(f, s, rcond, plot, csv):
 
     P = PseudoInverse(C, n, rcond)
 
-    chi2_obs = P.chi2([a - b for a, b in zip(d, mnom)])
-
-    chi2k, skipped = [], 0
+    throws, skipped = [], 0
     for e in range(T.GetEntries()):
         T.GetEntry(e)
         mk = [getattr(T, f"content_{i}") * UNIT for i in range(n)]
         if not all(math.isfinite(x) for x in mk):
             skipped += 1
             continue
-        chi2k.append(P.chi2([a - b for a, b in zip(mnom, mk)]))
-    N = len(chi2k)
+        throws.append(mk)
+    N = len(throws)
     if N == 0:
         die(f"{s}: no usable throws")
+
+    if center == "mean":
+        mc = [sum(mk[i] for mk in throws) / N for i in range(n)]
+        # cross-check: error_bands/<sample>_MC holds NUISANCE's throw mean (TProfile)
+        B = f.Get(f"error_bands/{s}_MC")
+        if B and not skipped:
+            dev = max(abs(mc[i] - B.GetBinContent(i + 1) * UNIT) / max(abs(mc[i]), 1e-300) for i in range(n))
+            if dev > 1e-9:
+                print(f"[pvalue] WARNING: {s}: throw mean and error_bands/_MC differ (max rel {dev:.1e})")
+    else:
+        mc = mnom
+
+    chi2_obs = P.chi2([a - b for a, b in zip(d, mc)])
+    chi2k = [P.chi2([a - b for a, b in zip(mc, mk)]) for mk in throws]
 
     nge = sum(1 for x in chi2k if x >= chi2_obs)
     p = (nge + 1.0) / (N + 1.0)
@@ -135,15 +151,16 @@ def analyse(f, s, rcond, plot, csv):
     L = f.Get("nominal/likelihood_hist")
     nuis = L.GetBinContent(1) if L else None
 
-    print(f"\n=== {s}")
+    lab = "nom" if center == "nominal" else "mean"
+    print(f"\n=== {s}   (centre: {'nominal prediction' if center == 'nominal' else 'mean of the throws'})")
     print(f"bins                    {n}")
     print(f"covariance C            data covariance (nominal/_COV), eigenvalues {P.lmin:.3g} .. {P.lmax:.3g},"
           f" condition number {P.lmax / P.lmin if P.lmin > 0 else float('inf'):.3g}")
     print(f"inverse                 rcond = {rcond:g}: {P.kept} modes kept, {P.dropped} dropped"
           + (f" ({P.negative} non-positive eigenvalues!)" if P.negative else ""))
     print(f"throws N                {N}" + (f"   ({skipped} with non-finite bins skipped)" if skipped else ""))
-    print(f"chi2_obs (data vs nom)  {chi2_obs:.4g}   (chi2/ndof = {chi2_obs / P.kept:.3g}, ndof = modes kept)")
-    if nuis is not None:
+    print(f"{'chi2_obs (data vs ' + lab + ')':24s}{chi2_obs:.4g}   (chi2/ndof = {chi2_obs / P.kept:.3g}, ndof = modes kept)")
+    if nuis is not None and center == "nominal":
         print(f"  NUISANCE chi2         {nuis:.4g}   ({'agrees' if abs(nuis - chi2_obs) <= 1e-4 * max(1, nuis) else 'DIFFERS, see notes'})")
     print(f"throw chi2_k            min {xs[0]:.4g}  16% {quantile(xs, .16):.4g}  median {quantile(xs, .5):.4g}"
           f"  84% {quantile(xs, .84):.4g}  95% {quantile(xs, .95):.4g}  max {xs[-1]:.4g}")
@@ -154,19 +171,20 @@ def analyse(f, s, rcond, plot, csv):
     if N < 100:
         print(f"[pvalue] NOTE: only {N} throws; p is known to about +-{p_err:.2g}. Use hundreds of throws.")
 
+    suffix = "" if center == "nominal" else "_mean"
     if csv:
-        with open(f"{csv}{s}.csv", "w") as o:
+        with open(f"{csv}{s}{suffix}.csv", "w") as o:
             o.write("k,chi2_k\n")
             for k, x in enumerate(chi2k, 1):
                 o.write(f"{k},{x:.10g}\n")
             o.write(f"obs,{chi2_obs:.10g}\n")
-        print(f"[pvalue] wrote {csv}{s}.csv")
+        print(f"[pvalue] wrote {csv}{s}{suffix}.csv")
     if plot:
-        draw(s, chi2k, chi2_obs, p, N, f"{plot}{s}.png")
+        draw(s, chi2k, chi2_obs, p, N, f"{plot}{s}{suffix}.png", center)
     return dict(sample=s, n=n, kept=P.kept, N=N, chi2_obs=chi2_obs, nge=nge, p=p)
 
 
-def draw(s, chi2k, chi2_obs, p, N, out):
+def draw(s, chi2k, chi2_obs, p, N, out, center="nominal"):
     hi = max(max(chi2k), chi2_obs) * 1.1
     nb = max(10, min(100, int(math.sqrt(N)) * 2))
     h = ROOT.TH1D("h", f"{s};#chi^{{2}};throws", nb, 0, hi)
@@ -190,7 +208,8 @@ def draw(s, chi2k, chi2_obs, p, N, out):
     ln.SetLineStyle(2)
     ln.Draw()
     leg = ROOT.TLegend(0.50, 0.70, 0.88, 0.88)
-    leg.AddEntry(h, f"throws #chi^{{2}}_{{k}}(m_{{nom}}, m_{{k}}), N = {N}", "l")
+    mlab = "m_{nom}" if center == "nominal" else "#bar{m}"
+    leg.AddEntry(h, f"throws #chi^{{2}}_{{k}}({mlab}, m_{{k}}), N = {N}", "l")
     leg.AddEntry(ln, f"data #chi^{{2}}_{{obs}} = {chi2_obs:.3g}", "l")
     leg.AddEntry(hr, f"p = {p:.3g}", "f")
     leg.Draw()
@@ -201,6 +220,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("file", help="merged nuissyst output (error_bands/, nominal/)")
     ap.add_argument("--sample", action="append", help="sample name (default: every sample with throws)")
+    ap.add_argument("--center", choices=("nominal", "mean"), default="nominal",
+                    help="centre curve: nominal prediction (default) or mean of the throws")
     ap.add_argument("--rcond", type=float, default=1e-10,
                     help="drop covariance modes with lambda <= rcond*lambda_max (default 1e-10)")
     ap.add_argument("--plot", nargs="?", const="pvalue_", metavar="PREFIX",
@@ -215,7 +236,7 @@ def main():
     samples = a.sample or find_samples(f)
     if not samples:
         die("no sample with error_bands/<sample>_MC_tree and nominal/<sample>_COV found")
-    res = [analyse(f, s, a.rcond, a.plot, a.csv) for s in samples]
+    res = [analyse(f, s, a.rcond, a.plot, a.csv, a.center) for s in samples]
     if len(res) > 1:
         print("\nsample                                                     bins  N      chi2_obs   p")
         for r in res:

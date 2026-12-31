@@ -136,6 +136,8 @@ python3 analysis/throw_pvalue.py merged.root --plot --csv
 
 For each sample in the file, the script computes the throw distribution χ²_k = (m_nom − m_k)ᵀ C⁻¹ (m_nom − m_k) and the data value χ²_obs = (d − m_nom)ᵀ C⁻¹ (d − m_nom). C is the data covariance NUISANCE uses (`nominal/<sample>_COV`), inverted once with an eigenvalue cut (`--rcond`, default 1e-10). The p-value is p = (#{χ²_k ≥ χ²_obs} + 1)/(N + 1). χ²_obs is checked against NUISANCE's own χ² (`nominal/likelihood_hist`), which is valid for single-sample cards. `--plot` writes a PNG and `--csv` writes the χ²_k values.
 
+`--center mean` measures both χ² values from the mean of the throws, m̄ = (1/N) Σ_k m_k, instead of the nominal prediction. Its output files get a `_mean` suffix, m̄ is checked against `error_bands/<sample>_MC` (NUISANCE's throw mean), and the NUISANCE χ² check is skipped because NUISANCE's χ² is against the nominal.
+
 ## 6. External datasets: MINERvA CC0π (CH) and T2K CC0π (C, O)
 
 These samples are already in NUISANCE. What the stack adds is input events made with its own GENIE (AR23 tune), a FHiCL that works on any target, and one card per sample.
