@@ -10,6 +10,8 @@
 #           and the merged result then describes only those N events.
 #   <card>  either a card name inside the tarball (e.g. coverage_all_dials_tier2.xml)
 #           or a path to a local card template (it is shipped with the job).
+#   <ghep_on_pnfs>  the input file; for a joint-sample card, one file per sub-sample,
+#           comma-separated in the sample's order (T2K O-C joint: O.root,C.root).
 # Example: 400 throws as 20 jobs x 20 throws
 #   grid/submit_throws.sh /exp/dune/app/users/$USER/coverage-stack.tar.gz \
 #       coverage_all_dials_tier2.xml /pnfs/dune/scratch/users/$USER/inputs/ghep_AR23.root 20 20 alldials
@@ -22,15 +24,17 @@ MAXEV=0
 while getopts "n:" opt; do
   case "${opt}" in
     n) MAXEV=${OPTARG} ;;
-    *) sed -n '2,20p' "$0"; exit 1 ;;
+    *) sed -n '2,22p' "$0"; exit 1 ;;
   esac
 done
 shift $((OPTIND - 1))
 [[ "${MAXEV}" =~ ^[0-9]+$ ]] || { echo "-n needs a non-negative integer (0 = all events)"; exit 1; }
-[ $# -eq 6 ] || { sed -n '2,20p' "$0"; exit 1; }
+[ $# -eq 6 ] || { sed -n '2,22p' "$0"; exit 1; }
 TARBALL=$(readlink -f "$1"); CARD=$2; INPUT=$3; NJOBS=$4; NPER=$5; TAG=$6
 [ -f "${TARBALL}" ] || { echo "no tarball ${TARBALL}"; exit 1; }
 [ "${NPER}" -ge 2 ] || { echo "throws_per_job must be >= 2"; exit 1; }
+IFS=, read -r -a INFILES <<< "${INPUT}"
+for f in "${INFILES[@]}"; do [[ "${f}" != /* ]] || [ -f "${f}" ] || { echo "input not found: ${f}"; exit 1; }; done
 
 OUTDIR="/pnfs/dune/scratch/users/${USER}/coverage/${TAG}_$(date +%Y%m%d_%H%M)"
 mkdir -p "${OUTDIR}/logs"

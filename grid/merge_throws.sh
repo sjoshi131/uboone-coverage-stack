@@ -1,6 +1,6 @@
 #!/bin/bash
 # merge_throws.sh <outdir> [merged.root]
-# merge_throws.sh --nuissyst <outdir> <card template> <ghep input> [merged.root]
+# merge_throws.sh --nuissyst <outdir> <card template> <ghep input(s), comma-separated> [merged.root]
 # Merges all *.throws.root files from a campaign into one NUISANCE output with
 # error_bands/, nominal_throw/, nominal/ and nominal_band/.
 # Default: grid/fast_merge.py (reads only the throw files; seconds, no events).
@@ -46,8 +46,9 @@ if [ ${USE_NUISSYST} -eq 1 ]; then
   command -v nuissyst >/dev/null || die "nuissyst not found"
   if [ -f "${CARD}" ]; then CARD=$(readlink -f "${CARD}"); else CARD="${COVERAGE_CARDS}/${CARD}"; fi
   [ -f "${CARD}" ] || die "card not found: ${CARD}"
-  [ -f "${INPUT}" ] || die "input file not found: ${INPUT}"
-  "${STACK}/prepare_card.sh" "${CARD}" "$(readlink -f "${INPUT}")" card.xml || die "prepare_card failed"
+  IFS=, read -r -a INFILES <<< "${INPUT}"; ABS=()
+  for f in "${INFILES[@]}"; do [ -f "${f}" ] || die "input file not found: ${f}"; ABS+=("$(readlink -f "${f}")"); done
+  "${STACK}/prepare_card.sh" "${CARD}" "$(IFS=,; echo "${ABS[*]}")" card.xml || die "prepare_card failed"
   LIST=$(IFS=,; echo "${FILES[*]}")
   nuissyst -c card.xml -o merged.root -n 1000 -f MergeErrors -p "${LIST}" > merge.log 2>&1
   RC=$?

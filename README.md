@@ -136,6 +136,96 @@ python3 analysis/throw_pvalue.py merged.root --plot --csv
 
 For each sample in the file, the script computes the throw distribution χ²_k = (m_nom − m_k)ᵀ C⁻¹ (m_nom − m_k) and the data value χ²_obs = (d − m_nom)ᵀ C⁻¹ (d − m_nom). C is the data covariance NUISANCE uses (`nominal/<sample>_COV`), inverted once with an eigenvalue cut (`--rcond`, default 1e-10). The p-value is p = (#{χ²_k ≥ χ²_obs} + 1)/(N + 1). χ²_obs is checked against NUISANCE's own χ² (`nominal/likelihood_hist`), which is valid for single-sample cards. `--plot` writes a PNG and `--csv` writes the χ²_k values.
 
+## 6. External datasets: MINERvA CC0π (CH) and T2K CC0π (C, O)
+
+These samples are already in NUISANCE. What the stack adds is input events made with its own GENIE (AR23 tune), a FHiCL that works on any target, and one card per sample.
+
+| Card | NUISANCE sample | Bins | Input preset |
+| --- | --- | --- | --- |
+| `coverage_genie_minerva_pt_v1.xml` | `MINERvA_CC0pi_XSec_1Dpt_nu` | 13 | `minerva_le_ch` |
+| `coverage_genie_minerva_pz_v1.xml` | `MINERvA_CC0pi_XSec_1Dpz_nu` | 12 | `minerva_le_ch` |
+| `coverage_genie_minerva_q2qe_v1.xml` | `MINERvA_CC0pi_XSec_1DQ2QE_nu` | 16 | `minerva_le_ch` |
+| `coverage_genie_t2k_c_v1.xml` | `T2K_NuMu_CC0pi_C_XSec_2DPcos` | 29 | `t2k_nd280_c` |
+| `coverage_genie_t2k_o_v1.xml` | `T2K_NuMu_CC0pi_O_XSec_2DPcos` | 29 | `t2k_nd280_o` |
+| `coverage_genie_t2k_oc_joint_v1.xml` | `T2K_NuMu_CC0pi_OC_XSec_2DPcos_joint` | 58 (O, then C) | both T2K inputs |
+
+MINERvA is PRD 99, 012004 (CH, low-energy FHC νμ flux). T2K is PRD 101, 112004 (ND280 νμ flux, 2016 tuning, +250 kA). The T2K joint card uses the O–C correlated data covariance, so it tests both targets at once; the C and O cards test each target alone.
+
+- **FHiCL** `fcl/systs_external_v1.fcl` keeps only `GENIEReWeight_DUNE_v2` and `ZExpPCAWeighter_SBN_v3_Deut`, copied unchanged from the production FHiCL. The other providers are argon-specific: WSReweight and PionAbsWeighter only act on Ar40, and the CCQE template, QE interference and MEC q0–q3 tables were made for argon. `CCQEXSecCorr` is also left out: it maps GENIE v3.04.02a argon CCQE events to v3.06.02, and these inputs are generated with v3.06.
+- **Cards** have the GENIE-only dial set of `coverage_genie_thetavis_v1.xml` (decay angle fixed to universe 15) without `nucleus_radius` and `surface_thickness`, which have no effect off argon: 43 thrown and 3 fixed dials.
+
+### Step by step
+
+1. **Rebuild and repackage the stack** (container), so the tarball contains the new FHiCL, cards and `prepare_card.sh`:
+
+   ```
+   ./build.sh runtime && ./package.sh
+   ./test_tarball.sh /exp/dune/app/users/$USER/coverage-stack.tar.gz /path/to/ghep_AR23.root
+   ```
+
+2. **Generate the input events** (gpvm host, with a token). Test each preset with one small job first. The job log reports which spline file it used, and the job stops with exit code 12 if no ups spline file contains every target. In that case pass one that does with `-x`.
+
+   ```
+   TB=/exp/dune/app/users/$USER/coverage-stack.tar.gz
+   grid/submit_gen.sh -P t2k_nd280_o $TB 1 200 gentest_t2k_o           # test
+   grid/submit_gen.sh -P minerva_le_ch $TB 20 50000 minerva_le_ch
+   grid/submit_gen.sh -P t2k_nd280_c   $TB 20 50000 t2k_nd280_c
+   grid/submit_gen.sh -P t2k_nd280_o   $TB 20 50000 t2k_nd280_o
+   ```
+
+   A preset sets the flux histogram, target and energy range; `-f`, `-t`, `-e`, `-p` and `-x` override single settings. Each campaign records its settings in `gen.txt`. The flux files are the ones NUISANCE uses (flux per GeV); gevgen multiplies the variable-width T2K bins by their width before sampling, so the same file is right for generation and normalisation.
+
+3. **Prepare the inputs** (container with `/pnfs` bound, after `setup.sh`). `PrepareGENIE` adds the flux, event-rate and cross-section histograms NUISANCE normalises with, using the flux and targets from `gen.txt`. Write to `/exp`, then copy to `/pnfs` for the grid:
+
+   ```
+   IN=/exp/dune/data/users/$USER/inputs; mkdir -p $IN
+   grid/prepare_input.sh /pnfs/dune/scratch/users/$USER/geninputs/t2k_nd280_c_<date> $IN/ghep_T2K_ND280_C_AR23.root
+   # same for t2k_nd280_o -> ghep_T2K_ND280_O_AR23.root, minerva_le_ch -> ghep_MINERvA_LE_CH_AR23.root
+   cp $IN/ghep_*_AR23.root /pnfs/dune/scratch/users/$USER/inputs/
+   ```
+
+4. **Smoke and timing test** (container) on a few thousand events. Before submitting, check that MC/data is of order 1 and the χ² is not huge (a normalisation problem shows up here), and use the elapsed time to choose events per job:
+
+   ```
+   $STACK/prepare_card.sh $COVERAGE_CARDS/coverage_genie_t2k_c_v1.xml $IN/ghep_T2K_ND280_C_AR23.root card.xml
+   /usr/bin/time -v nuissyst -c card.xml -o smoke_t2k_c.root -n 2000 -q error_throws=3 > smoke_t2k_c.log 2>&1
+   $STACK/check_output.sh $? smoke_t2k_c.log smoke_t2k_c.root
+   grep -E "Elapsed|Maximum resident" smoke_t2k_c.log
+   root -l -b -q -e 'TFile f("smoke_t2k_c.root"); TString s="T2K_NuMu_CC0pi_C_XSec_2DPcos";
+     TH1* m=(TH1*)f.Get("nominal/"+s+"_MC"); TH1* d=(TH1*)f.Get("nominal/"+s+"_data");
+     printf("MC/data %.3f  chi2 %.1f\n", m->Integral()/d->Integral(), ((TH1*)f.Get("nominal/likelihood_hist"))->GetBinContent(1));'
+   ```
+
+   For the joint card, give both inputs comma-separated, oxygen first: `$IN/ghep_T2K_ND280_O_AR23.root,$IN/ghep_T2K_ND280_C_AR23.root`. `prepare_card.sh` writes them into the card `;`-separated, the format NUISANCE joint samples expect, and refuses one input for a joint card or two for a single sample.
+
+5. **Throw campaign** (gpvm host), as in section 4:
+
+   ```
+   P=/pnfs/dune/scratch/users/$USER/inputs
+   grid/submit_throws.sh $TB coverage_genie_minerva_pt_v1.xml $P/ghep_MINERvA_LE_CH_AR23.root 10 100 minerva_pt_v1
+   grid/submit_throws.sh $TB coverage_genie_t2k_c_v1.xml      $P/ghep_T2K_ND280_C_AR23.root  10 100 t2k_c_v1
+   grid/submit_throws.sh $TB coverage_genie_t2k_oc_joint_v1.xml \
+       $P/ghep_T2K_ND280_O_AR23.root,$P/ghep_T2K_ND280_C_AR23.root 10 100 t2k_oc_v1
+   ```
+
+   Each job copies every input listed to the worker.
+
+6. **Merge and p-value** (container), as in sections 4 and 5:
+
+   ```
+   grid/merge_throws.sh /pnfs/dune/scratch/users/$USER/coverage/t2k_oc_v1_<date> t2k_oc_v1.root
+   python3 analysis/throw_pvalue.py t2k_oc_v1.root --sample T2K_NuMu_CC0pi_OC_XSec_2DPcos_joint --plot --csv
+   ```
+
+   For the joint card, name the joint sample with `--sample`. Its χ² cross-check against `nominal/likelihood_hist` is valid. If the file also holds the O and C sub-samples, their p-values are single-target tests, and their cross-check against the joint χ² does not apply.
+
+### Adding another dataset
+
+1. Find the sample name in NUISANCE (`src/FCN/SampleList.cxx`) and read its class for the target, flux histogram and signal definition.
+2. Add a preset to `grid/submit_gen.sh` with that flux, target and energy range, or use `-f/-t/-e`.
+3. Copy one of the cards above, change the `<sample>` line and the header comment, and keep `systs_external_v1.fcl` unless the target is argon.
+4. Follow steps 1–6.
+
 ## Notes
 
 - **One card per MicroBooNE VisAngle result.** Each card has the same 68 dials and FHiCL and differs only in the `<sample>` line, so a run gives the results for that sample only:
@@ -162,5 +252,5 @@ For each sample in the file, the script computes the throw distribution χ²_k =
   - The smoke test uses `fcl/smoke_tier2.fcl`, which evaluates 20 dials (the study FHiCL evaluates 79), on `SMOKE_EVENTS` events (200, set in `config.sh`).
   - On the grid, every job repeats the caching pass for its events. Use fewer jobs with many throws each rather than many short jobs.
 - **The `-t` flag of `nuissyst` is ignored.** The number of throws comes from `<config error_throws=...>`, or from `-q error_throws=N` as the grid script uses.
-- **Correction dials** `CCQEXSecCorr`, `Theta_Delta2Npi` and `VecFFCCQEshape` are always applied, whatever the card contains.
+- **Correction dials** `CCQEXSecCorr`, `Theta_Delta2Npi` and `VecFFCCQEshape` are always applied, whatever the card contains. `systs_external_v1.fcl` (section 6) has no `CCQEXSecCorr`.
 - **Debug output.** Pierre's Reweight branch (`b0a6118`) prints `[DEBUG CalcWeightZExp] ...` to stdout whenever the raw `ZExpA1..4CCQE` responses are calculated. nusystematics calculates every FHiCL dial, even ones that aren't in the card, so expect large logs. The grid script compresses them. Filter with `grep -v "DEBUG CalcWeightZExp"` when reading.

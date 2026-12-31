@@ -1,0 +1,104 @@
+<?xml version="1.0"?>
+<nuisance>
+  <!--
+    T2K CC0pi on oxygen (PRD 101, 112004), p_mu x cos(theta_mu), 29 flattened bins.
+    Target: pure O16, T2K ND280 numu flux (2016, +250 kA).
+    Same dials as coverage_genie_thetavis_v1.xml ("coverage dials- GENIE only" list,
+    MEC decay angle FIXED to universe 15) EXCEPT nucleus_radius and surface_thickness:
+    the WSReweight provider only weights Ar40 events. 43 GAUSSIAN + 3 FIX = 46 dials.
+    FHiCL systs_external_v1.fcl: GENIEReWeight + ZExpPCAWeighter_SBN_v3_Deut only.
+    Always-applied corrections: Theta_Delta2Npi, VecFFCCQEshape (no CCQEXSecCorr).
+    NOTE: because DecayAngMECVariationResponse is fixed to 15, the "nominal" prediction of
+    this card (and every throw) includes the universe-15 decay-angle variation.
+    The sample's default fit type (FIX, full data covariance) is used.
+    Input: a GENIE file made with grid/submit_gen.sh -P t2k_nd280_o + grid/prepare_input.sh.
+    Fill @INPUT_GHEP@ with prepare_card.sh (done automatically by the grid scripts).
+  -->
+  <DUNERwt ConfigFHiCL="systs_external_v1.fcl" />
+
+  <sample name="T2K_NuMu_CC0pi_O_XSec_2DPcos"
+          input="GENIE:@INPUT_GHEP@" />
+
+  <config error_throws="100" />
+
+  <!-- Normalized nuisance coordinates: step=1 corresponds to one sigma. -->
+
+  <!-- CCQE axial form factor: z-expansion PCA coordinates of the deuterium fit
+       (ZExpPCAWeighter_SBN_v3_Deut; independent, unit variance). -->
+  <parameter name="b1"                     type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="b2"                     type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="b3"                     type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="b4"                     type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+
+  <!-- 2p2h (MEC) composition. -->
+  <parameter name="FracDelta_CCMEC"       type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="FracPN_CCMEC"          type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+
+  <!-- RES (CC): vector mass, all resonances. -->
+  <parameter name="MvCCRES"               type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+
+  <!-- RES decay branching ratios (CC+NC). -->
+  <parameter name="RDecBR1gamma"          type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="RDecBR1eta"            type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+
+  <!-- RES (NC) form factors. -->
+  <parameter name="MaNCRES"               type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="MvNCRES"               type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+
+  <!-- Non-resonant pion production, CC (neutrino and antineutrino, on p and n). -->
+  <parameter name="NonRESBGvpCC1pi"       type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvpCC2pi"       type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvnCC1pi"       type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvnCC2pi"       type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvbarpCC1pi"    type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvbarpCC2pi"    type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvbarnCC1pi"    type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvbarnCC2pi"    type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+
+  <!-- Non-resonant pion production, NC. -->
+  <parameter name="NonRESBGvpNC1pi"       type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvpNC2pi"       type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvnNC1pi"       type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvnNC2pi"       type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvbarpNC1pi"    type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvbarpNC2pi"    type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvbarnNC1pi"    type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="NonRESBGvbarnNC2pi"    type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+
+  <!-- DIS / SIS: Bodek-Yang. -->
+  <parameter name="AhtBY"                 type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="BhtBY"                 type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="CV1uBY"                type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="CV2uBY"                type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+
+  <!-- NC elastic. -->
+  <parameter name="MaNCEL"                type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="EtaNCEL"               type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+
+  <!-- FSI (hA): nucleon. -->
+  <parameter name="MFP_N"                 type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="FrCEx_N"               type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="FrInel_N"              type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="FrAbs_N"               type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="FrPiProd_N"            type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+
+  <!-- FSI (hA): pion. -->
+  <parameter name="MFP_pi"                type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="FrCEx_pi"              type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="FrInel_pi"             type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="FrAbs_pi"              type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+  <parameter name="FrPiProd_pi"           type="nusyst_parameter" nominal="0.0" low="-3.0" high="3.0" step="1.0" state="GAUSSIAN" />
+
+
+  <!--
+    MEC nucleon-cluster decay angle, FIXED to universe 15.
+    The weight comes only from DecayAngMECVariationResponse, whose value is the universe
+    index (0..24) on the (DecayAngMEC amplitude x DecayAng2MEC frequency) grid of the FHiCL.
+    Universe 15 = (amplitude 1.00, frequency 1.00). DecayAngMEC and DecayAng2MEC are
+    responseless (no weight of their own); they are FIXed at the universe-15 values so the
+    recorded parameters match the applied variation.
+  -->
+  <parameter name="DecayAngMECVariationResponse" type="nusyst_parameter" nominal="15.0" low="0.0"  high="24.0" step="1.0" state="FIX" />
+  <parameter name="DecayAngMEC"                  type="nusyst_parameter" nominal="1.0" low="-1.0" high="1.0"  step="0.5" state="FIX" />
+  <parameter name="DecayAng2MEC"                 type="nusyst_parameter" nominal="1.0" low="0.5"  high="2.0"  step="0.5" state="FIX" />
+</nuisance>

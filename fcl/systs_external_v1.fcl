@@ -1,0 +1,817 @@
+# systs_external_v1.fcl -- FHiCL for coverage cards on external (non-argon) datasets:
+# MINERvA CC0pi on CH and T2K CC0pi on C and O (cards/coverage_genie_{minerva,t2k}_*_v1.xml).
+# Built from systs_atmospherics_uboone_tier2.fcl, keeping only the providers that act on
+# any target:
+#   GENIEReWeight_DUNE_v2        GENIE ReWeight dials, plus the always-applied corrections
+#                                Theta_Delta2Npi and VecFFCCQEshape (copied unchanged)
+#   ZExpPCAWeighter_SBN_v3_Deut  b1..b4, nucleon axial form factor (copied unchanged).
+#                                Reference fit = the events' own form factor, weight 1 at b = 0.
+# Not included:
+#   CCQEXSecCorr                 maps GENIE v3.04.02a argon CCQE events to v3.06.02; the
+#                                external inputs are generated with the stack's GENIE v3.06
+#   WSRWEngine, PionAbsWeighter  only act on Ar40 events
+#   CCQETemplateReweight, QEInterference, MECq0q3InterpWeighting
+#                                tables made for argon (AR23Plus)
+#   ResIso, MiscInteractionSysts not used by the cards
+# Keep the GENIEReWeight block identical to the production FHiCL, so that the argon and
+# external studies use the same dial definitions.
+generated_systematic_provider_configuration: {
+
+    GENIEReWeight_DUNE_v2: {
+      AhtBY: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "AhtBY"
+         systParamId: 16
+      }
+      BhtBY: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "BhtBY"
+         systParamId: 17
+      }
+      CV1uBY: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "CV1uBY"
+         systParamId: 18
+      }
+      CV2uBY: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "CV2uBY"
+         systParamId: 19
+      }
+      EtaNCEL: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "EtaNCEL"
+         systParamId: 20
+      }
+      FrAbs_N: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "FrAbs_N"
+         systParamId: 21
+      }
+      FrAbs_pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "FrAbs_pi"
+         systParamId: 22
+      }
+      FrCEx_N: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "FrCEx_N"
+         systParamId: 23
+      }
+      FrCEx_pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "FrCEx_pi"
+         systParamId: 24
+      }
+      FrInel_N: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "FrInel_N"
+         systParamId: 25
+      }
+      FrInel_pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "FrInel_pi"
+         systParamId: 26
+      }
+      FrPiProd_N: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "FrPiProd_N"
+         systParamId: 27
+      }
+      FrPiProd_pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "FrPiProd_pi"
+         systParamId: 28
+      }
+      MFP_N: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "MFP_N"
+         systParamId: 29
+      }
+      MFP_pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "MFP_pi"
+         systParamId: 30
+      }
+      MaNCEL: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "MaNCEL"
+         systParamId: 32
+      }
+      MaNCRES: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "MaNCRES"
+         systParamId: 33
+      }
+      MvCCRES: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "MvCCRES"
+         systParamId: 34
+      }
+      MvNCRES: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "MvNCRES"
+         systParamId: 35
+      }
+      NonRESBGvbarnCC1pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvbarnCC1pi"
+         systParamId: 36
+      }
+      NonRESBGvbarnCC2pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvbarnCC2pi"
+         systParamId: 37
+      }
+      NonRESBGvbarnNC1pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvbarnNC1pi"
+         systParamId: 38
+      }
+      NonRESBGvbarnNC2pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvbarnNC2pi"
+         systParamId: 39
+      }
+      NonRESBGvbarpCC1pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvbarpCC1pi"
+         systParamId: 40
+      }
+      NonRESBGvbarpCC2pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvbarpCC2pi"
+         systParamId: 41
+      }
+      NonRESBGvbarpNC1pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvbarpNC1pi"
+         systParamId: 42
+      }
+      NonRESBGvbarpNC2pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvbarpNC2pi"
+         systParamId: 43
+      }
+      NonRESBGvnCC1pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvnCC1pi"
+         systParamId: 44
+      }
+      NonRESBGvnCC2pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvnCC2pi"
+         systParamId: 45
+      }
+      NonRESBGvnNC1pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvnNC1pi"
+         systParamId: 46
+      }
+      NonRESBGvnNC2pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvnNC2pi"
+         systParamId: 47
+      }
+      NonRESBGvpCC1pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvpCC1pi"
+         systParamId: 48
+      }
+      NonRESBGvpCC2pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvpCC2pi"
+         systParamId: 49
+      }
+      NonRESBGvpNC1pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvpNC1pi"
+         systParamId: 50
+      }
+      NonRESBGvpNC2pi: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "NonRESBGvpNC2pi"
+         systParamId: 51
+      }
+      RDecBR1eta: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "RDecBR1eta"
+         systParamId: 52
+      }
+      RDecBR1gamma: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "RDecBR1gamma"
+         systParamId: 53
+      }
+      Theta_Delta2Npi: {
+         centralParamValue: 1
+         isCorrection: true
+         prettyName: "Theta_Delta2Npi"
+         systParamId: 54
+      }
+      VecFFCCQEshape: {
+         centralParamValue: 1
+         isCorrection: true
+         prettyName: "VecFFCCQEshape"
+         systParamId: 55
+      }
+      ZExpA1CCQE: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "ZExpA1CCQE"
+         systParamId: 56
+      }
+      ZExpA2CCQE: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "ZExpA2CCQE"
+         systParamId: 57
+      }
+      ZExpA3CCQE: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "ZExpA3CCQE"
+         systParamId: 58
+      }
+      ZExpA4CCQE: {
+         centralParamValue: 0
+         paramVariations: [
+            -3,
+            -2,
+            -1,
+            0,
+            1,
+            2,
+            3
+         ]
+         prettyName: "ZExpA4CCQE"
+         systParamId: 59
+      }
+      DecayAng2MEC: {
+         centralParamValue: 0
+         isRandomlyThrown: true
+         isResponselessParam: true
+         oneSigmaShifts: [
+            -1,
+            1
+         ]
+         paramVariations: [
+1.00, 1.50, 0.75, 2.00, 0.50, 1.00, 1.50, 0.75, 2.00, 0.50, 1.00, 1.50, 0.75, 2.00, 0.50, 1.00, 1.50, 0.75, 2.00, 0.50, 1.00, 1.50, 0.75, 2.00, 0.50
+         ]
+         prettyName: "DecayAng2MEC"
+         responseParamId: 0
+         systParamId: 60
+      }
+      DecayAngMEC: {
+         centralParamValue: 0
+         isRandomlyThrown: true
+         isResponselessParam: true
+         oneSigmaShifts: [
+            -1,
+            1
+         ]
+         paramVariations: [
+0.00, 0.00, 0.00, 0.00, 0.00, 0.50, 0.50, 0.50, 0.50, 0.50, -0.50, -0.50, -0.50, -0.50, -0.50, 1.00, 1.00, 1.00, 1.00, 1.00, -1.00, -1.00, -1.00, -1.00, -1.00
+         ]
+         prettyName: "DecayAngMEC"
+         responseParamId: 0
+         systParamId: 61
+      }
+      DecayAngMECVariationResponse: {
+         isSplineable: true
+         paramVariations: [
+0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21, 22, 23, 24
+         ]
+         prettyName: "DecayAngMECVariationResponse"
+         systParamId: 62
+      }
+      FracDelta_CCMEC: {
+         centralParamValue: 0
+         isSplineable: true
+         paramVariations: [
+            -1,
+            1,
+            -2,
+            2,
+            -3,
+            3
+         ]
+         prettyName: "FracDelta_CCMEC"
+         systParamId: 64
+      }
+      FracPN_CCMEC: {
+         centralParamValue: 0
+         isSplineable: true
+         paramVariations: [
+            -1,
+            1,
+            -2,
+            2,
+            -3,
+            3
+         ]
+         prettyName: "FracPN_CCMEC"
+         systParamId: 65
+      }
+
+      instance_name: "ICARUS_v2_multisigma"
+      parameter_headers: [
+         "ZExpA1CCQE",
+         "ZExpA2CCQE",
+         "ZExpA3CCQE",
+         "ZExpA4CCQE",
+         "VecFFCCQEshape",
+         "MaNCEL",
+         "EtaNCEL",
+         "MvCCRES",
+         "MaNCRES",
+         "MvNCRES",
+         "NonRESBGvpCC1pi",
+         "NonRESBGvpCC2pi",
+         "NonRESBGvpNC1pi",
+         "NonRESBGvpNC2pi",
+         "NonRESBGvnCC1pi",
+         "NonRESBGvnCC2pi",
+         "NonRESBGvnNC1pi",
+         "NonRESBGvnNC2pi",
+         "NonRESBGvbarpCC1pi",
+         "NonRESBGvbarpCC2pi",
+         "NonRESBGvbarpNC1pi",
+         "NonRESBGvbarpNC2pi",
+         "NonRESBGvbarnCC1pi",
+         "NonRESBGvbarnCC2pi",
+         "NonRESBGvbarnNC1pi",
+         "NonRESBGvbarnNC2pi",
+         "RDecBR1gamma",
+         "RDecBR1eta",
+         "Theta_Delta2Npi",
+         "AhtBY",
+         "BhtBY",
+         "CV1uBY",
+         "CV2uBY",
+         "MFP_pi",
+         "FrCEx_pi",
+         "FrInel_pi",
+         "FrAbs_pi",
+         "FrPiProd_pi",
+         "MFP_N",
+         "FrCEx_N",
+         "FrInel_N",
+         "FrAbs_N",
+         "FrPiProd_N",
+         "DecayAngMECVariationResponse",
+         "DecayAngMEC",
+         "DecayAng2MEC",
+         "FracPN_CCMEC",
+         "FracDelta_CCMEC"
+      ]
+      tool_options: {
+         AxFFCCQEDipoleToZExp: true
+         CCRESIsShapeOnly: false
+         DISBYIsShapeOnly: false
+         MaCCQEIsShapeOnly: false
+         NCRESIsShapeOnly: false
+         UseFullHERG: true
+         evgen_list_name: ""
+         fill_valid_tree: false
+         genie_tune_name: "${GENIE_XSEC_TUNE}"
+         ignore_parameter_dependence: true
+      }
+      tool_type: "GENIEReWeight"
+   }
+
+
+    ZExpPCAWeighter_SBN_v3_Deut: {
+      b1: {
+         isSplineable: true
+         paramVariations: [
+            1,
+            -1,
+            2,
+            -2,
+            3,
+            -3,
+            0
+         ]
+         prettyName: "b1"
+         systParamId: 111
+      }
+      b2: {
+         isSplineable: true
+         paramVariations: [
+            1,
+            -1,
+            2,
+            -2,
+            3,
+            -3,
+            0
+         ]
+         prettyName: "b2"
+         systParamId: 112
+      }
+      b3: {
+         isSplineable: true
+         paramVariations: [
+            1,
+            -1,
+            2,
+            -2,
+            3,
+            -3,
+            0
+         ]
+         prettyName: "b3"
+         systParamId: 113
+      }
+      b4: {
+         isSplineable: true
+         paramVariations: [
+            1,
+            -1,
+            2,
+            -2,
+            3,
+            -3,
+            0
+         ]
+         prettyName: "b4"
+         systParamId: 114
+      }
+      instance_name: "SBN_v3_Deut"
+      parameter_headers: [
+         "b1",
+         "b2",
+         "b3",
+         "b4"
+      ]
+      tool_options: {
+         RWtoPub: "PRD_93_113015"
+         T0: -2.80000000000000026645e-1
+         verbosity_level: 5
+      }
+      tool_type: "ZExpPCAWeighter"
+   }
+
+    syst_providers: [
+        GENIEReWeight_DUNE_v2,
+        ZExpPCAWeighter_SBN_v3_Deut
+    ]
+}

@@ -3,7 +3,8 @@
 # Arguments (passed by submit_throws.sh):
 #   $1 card       card template file name (in $CONDOR_DIR_INPUT if shipped with -f,
 #                 otherwise in the tarball's cards/ directory)
-#   $2 input      GENIE ghep file on /pnfs (copied to the worker with ifdh)
+#   $2 input      GENIE ghep file on /pnfs (copied to the worker with ifdh); for a joint
+#                 sample, one file per sub-sample, comma-separated, in the sample's order
 #   $3 nper       throws per job (>= 2)
 #   $4 outdir     /pnfs output directory
 #   $5 tag        name prefix for the output files
@@ -24,10 +25,16 @@ STACKDIR=$(ls -d "${INPUT_TAR_DIR_LOCAL}"/*/ | head -1)
 source "${STACKDIR}/setup.sh" || exit 10
 
 WD="${_CONDOR_SCRATCH_DIR:-$PWD}/work"; mkdir -p "${WD}" && cd "${WD}" || exit 9
-ifdh cp "${INPUT}" ./input.ghep.root || exit 11
+IFS=, read -r -a INFILES <<< "${INPUT}"
+LOCAL=()
+for i in "${!INFILES[@]}"; do
+  L="${PWD}/input_${i}.ghep.root"
+  ifdh cp "${INFILES[$i]}" "${L}" || exit 11
+  LOCAL+=("${L}")
+done
 
 if [ -f "${CONDOR_DIR_INPUT}/${CARD}" ]; then TMPL="${CONDOR_DIR_INPUT}/${CARD}"; else TMPL="${COVERAGE_CARDS}/${CARD}"; fi
-"${STACK}/prepare_card.sh" "${TMPL}" "${PWD}/input.ghep.root" card.xml || exit 12
+"${STACK}/prepare_card.sh" "${TMPL}" "$(IFS=,; echo "${LOCAL[*]}")" card.xml || exit 12
 
 if [ "${K}" -eq 0 ]; then START=0; NT=${NPER}; else START=$(( K*NPER + 1 )); NT=$(( NPER - 1 )); fi
 OUT="${TAG}_$(printf %04d "${K}").root"
