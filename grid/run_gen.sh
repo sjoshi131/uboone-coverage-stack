@@ -55,15 +55,23 @@ if [[ "${XSEC}" == *.gz ]]; then zcat "${XSEC}" > splines.xml || exit 12; XSECUS
 echo "[gen] splines: ${XSEC}  tune: ${GENIE_XSEC_TUNE}"
 
 # --- generate
+# In GENIE v3, gevgen -o is the full output file name (not a prefix), so pass ${OUT}.
+# Messenger_laconic.xml keeps warnings and errors but drops the per-event printout
+# (otherwise ~17 million log lines per 50000 events).
 OUT="${TAG}.${RUN}.ghep.root"
+MSG=(); [ -f "${GENIE}/config/Messenger_laconic.xml" ] && MSG=(--message-thresholds Messenger_laconic.xml)
 gevgen -n "${NEV}" -p "${PDG}" -t "${TARGETS}" -e "${ERANGE}" -f "${FLUXPATH},${FLUXHIST}" \
        -r "${RUN}" --seed "${SEED}" --cross-sections "${XSECUSE}" --tune "${GENIE_XSEC_TUNE}" \
-       -o "${TAG}" > gevgen.log 2>&1
+       "${MSG[@]}" -o "${OUT}" > gevgen.log 2>&1
 RC=$?
-tail -20 gevgen.log
+if [ "${RC}" -ne 0 ]; then STATUS="gevgen FAILED (rc=${RC})"
+elif [ ! -s "${OUT}" ]; then STATUS="gevgen finished but wrote no ${OUT}"
+else STATUS="ok"; fi
+# the verdict and the work-directory listing go into the log copied to /pnfs
+{ echo "[gen] status: ${STATUS}"; ls -l; } >> gevgen.log
+tail -25 gevgen.log
 gzip -c gevgen.log > "${OUT%.root}.log.gz" && ifdh cp "${OUT%.root}.log.gz" "${OUTDIR}/logs/${OUT%.root}.log.gz"
-[ "${RC}" -eq 0 ] || { echo "[gen] gevgen FAILED (rc=${RC}); output not copied"; exit 13; }
-[ -s "${OUT}" ] || { echo "[gen] no ${OUT}"; ls -l; exit 13; }
+[ "${STATUS}" = "ok" ] || { echo "[gen] ${STATUS}; output not copied"; exit 13; }
 
 ifdh cp "${OUT}" "${OUTDIR}/ghep/${OUT}" || exit 14
 echo "[gen] done: ${OUTDIR}/ghep/${OUT}"

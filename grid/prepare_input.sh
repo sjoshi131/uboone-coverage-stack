@@ -27,7 +27,7 @@ if [ ! -f "${FLUXFILE}" ]; then FLUXFILE="${NUISANCE}/data/flux/${FLUXFILE}"; fi
 shopt -s nullglob
 FILES=( "${GEN}"/ghep/*.ghep.root )
 shopt -u nullglob
-[ ${#FILES[@]} -gt 0 ] || die "no ghep files in ${GEN}/ghep -- are the jobs finished? (jobsub_q -G dune --user ${USER})"
+[ ${#FILES[@]} -gt 0 ] || die "no ghep files in ${GEN}/ghep -- are the jobs finished? (jobsub_q -G dune --user ${USER}). If they are, each job's verdict is the '[gen] status:' line at the end of its log in ${GEN}/logs"
 echo "[prepare] ${#FILES[@]} of ${NJOBS} jobs delivered (${NEV} events each)"
 [ ${#FILES[@]} -eq "${NJOBS}" ] || echo "[prepare] WARNING: missing jobs; using the ${#FILES[@]} files present"
 echo "[prepare] flux ${FLUXFILE},${FLUXHIST}  targets ${TARGETS}"
